@@ -49,15 +49,15 @@ A creative development skill that produces **CSS Awards / Awwwards / FWA-level**
 
 **Triggers on:** visually stunning websites, landing pages, animations, GSAP, WebGL, 3D, scroll effects, page transitions, or any "make it look award-winning" request.
 
-#### What's Inside (516 lines, 11 phases)
+#### What's Inside (11 phases + real-world site studies)
 
 | Phase | Coverage |
 |-------|----------|
-| **Phase 1: Creative Direction** | Decode intent, 10 aesthetic universes (Liquid/Organic, Brutalist, Cinematic, Cyber, Luxury, 3D Spatial, Typographic, Retro, Geometric, Maximalist), animation narrative (entry/idle/scroll/interaction/exit) |
-| **Phase 2: Tech Selection** | React/Next.js, vanilla HTML, Svelte/Vue decision matrix with CDN links |
+| **Phase 1: Creative Direction** | Decode intent, 12 aesthetic universes (Liquid/Organic, Brutalist, Cinematic, Cyber, Luxury, 3D Spatial, Typographic, Retro, Geometric, Maximalist, **Dark Luxury/Museum**, **Zero-Library Craft**), animation narrative (entry/idle/scroll/interaction/exit) |
+| **Phase 2: Tech Selection** | React/Next.js, vanilla HTML, Svelte/Vue decision matrix, **zero-library CSS-only pattern**, **GSAP+Lenis+Framer triple-stack** |
 | **Phase 3: Animation Framework** | Trigger, duration, compositing cost, stagger, exit strategy, reduced motion |
 | **Phase 4: GSAP Mastery** | Timelines, ScrollTrigger + Lenis setup, batch patterns, performance tricks, plugin reference, easing table |
-| **Phase 5: Design Details** | Typography rules (with banned fonts list), color rules, grain/texture overlay, layout patterns |
+| **Phase 5: Design Details** | Typography rules (**modular pow() type scale**, **5-typeface system**), color rules (**OKLab gradients**, **dual-format RGB variables**), 3 grain/texture methods (**SVG, Canvas 2D, WebP masks**), **CSS-only animation engine**, **blur text reveals**, **three-state page load**, **touch-aware CSS** |
 | **Phase 6: Implementation Patterns** | Magnetic cursor, SplitText hero reveals, WebGL noise, CSS animation patterns |
 | **Phase 7: Animation Library** | Scroll reveals, text animations, page transitions, parallax, hover interactions, loading states |
 | **Phase 8: Performance Rules** | Compositing checklist, memory management, mobile optimization |
@@ -79,11 +79,11 @@ A creative development skill that produces **CSS Awards / Awwwards / FWA-level**
 
 | File | Purpose |
 |------|---------|
-| `award-winning-patterns.md` | Cursor design, preloaders, hero patterns, hover effects, scrollytelling, image reveals, navigation, footer patterns from award-winning sites |
-| `gsap-patterns.md` | Complete GSAP recipe library: timelines, ScrollTrigger, SplitText, morphing, Flip, cursor effects, page transitions, responsive animation, debugging |
-| `motion-patterns.md` | Framer Motion patterns for React: orchestration, layout animations, shared element transitions, scroll-driven animation, gestures, exit animations, springs |
+| `award-winning-patterns.md` | Cursor design, preloaders, hero patterns, hover effects, scrollytelling, image reveals, navigation, footer patterns, **splash digit counter**, **CSS 3D card flip**, **3D letter cubes**, **striped page transition**, **SVG progress cursor**, **multi-phase scroll** |
+| `gsap-patterns.md` | Complete GSAP recipe library: timelines, ScrollTrigger, SplitText, morphing, Flip, cursor effects, page transitions, responsive animation, debugging, **GSAP+Lenis+Framer triple-stack**, **Barba.js integration**, **blob URL optimization** |
+| `motion-patterns.md` | Framer Motion patterns for React: orchestration, layout animations, shared element transitions, scroll-driven animation, gestures, exit animations, springs, **blur-to-clear text reveals**, **granular IntersectionObserver** |
 | `webgl-shaders.md` | Three.js scenes, React Three Fiber (R3F), GLSL shader library, particle systems, post-processing, scroll-synced 3D, image distortion, 3D typography |
-| `performance.md` | CSS performance, GSAP optimization, Three.js optimization, lazy loading WebGL, mobile strategies, reduced motion, profiling |
+| `performance.md` | CSS performance, GSAP optimization, Three.js optimization, lazy loading WebGL, mobile strategies, reduced motion, profiling, **CSS containment**, **Canvas 2D grain**, **blob URLs**, **single-bundle architecture**, **iOS viewport fix** |
 
 ---
 
@@ -134,7 +134,7 @@ Claude-skills/
 |       +-- design-tokens-quick-ref.md        # Copy-paste design tokens
 |
 +-- creative-frontend-developer/
-|   +-- SKILL.md                              # Main skill definition (516 lines)
+|   +-- SKILL.md                              # Main skill definition
 |   +-- references/
 |       +-- award-winning-patterns.md         # Award site UX patterns
 |       +-- gsap-patterns.md                  # GSAP animation recipes
@@ -153,7 +153,7 @@ These skills were crafted through a process of:
 
 1. **Studying professional client projects** - Patterns were extracted from real designs (Cakemyday, Company Outing, TH Stensland, Diabos) to understand what separates professional from amateur design
 2. **Codifying design principles** - Typography rules, color systems, layout patterns, and component standards were documented as actionable specs rather than vague guidelines
-3. **Building reference libraries** - Deep technical references for GSAP, Framer Motion, Three.js/WebGL, and performance optimization provide Claude with implementation-ready patterns
+3. **Building reference libraries** - Deep technical references for GSAP, Framer Motion, Three.js/WebGL, CSS-only animation, and performance optimization provide Claude with implementation-ready patterns
 4. **Defining quality gates** - 99 UX rules and a design review checklist ensure consistent output quality
 
 Each skill uses **YAML frontmatter** with trigger keywords in the `description` field so Claude auto-activates the skill when relevant tasks come up. The skills are stored as `SKILL.md` files with supporting reference files in a `references/` subdirectory.
@@ -164,13 +164,13 @@ Each skill uses **YAML frontmatter** with trigger keywords in the `description` 
 
 | Aspect | Without Skills | With Skills |
 |--------|---------------|-------------|
-| Typography | Generic fonts (Inter, Roboto), no letter-spacing | Curated pairings, negative tracking on headings, 6-level type scale |
-| Color | Pure black/white, random palettes | Warm neutrals, 5-color max, WCAG-compliant contrast |
-| Layout | Basic centered sections | 7 proven layout patterns, scroll narrative, alternating dark/light sections |
-| Animation | Basic CSS transitions | GSAP timelines, ScrollTrigger, SplitText, magnetic cursors, preloaders |
-| 3D/WebGL | Not attempted | Three.js boilerplate, GLSL shaders, particle systems, R3F patterns |
-| Performance | Afterthought | Compositing checklist, memory management, mobile-first optimization |
-| Quality | Inconsistent | 99 UX rules, design review checklist, anti-pattern reference |
+| Typography | Generic fonts (Inter, Roboto), no letter-spacing | Curated pairings, modular pow() type scale, 5-typeface systems |
+| Color | Pure black/white, random palettes | Warm neutrals, OKLab gradients, dual-format RGB variables, WCAG-compliant |
+| Layout | Basic centered sections | 7 proven layout patterns, sticky scroll-through, multi-phase scroll |
+| Animation | Basic CSS transitions | GSAP timelines, CSS custom property engines, blur text reveals, three-state page load |
+| 3D/WebGL | Not attempted | Three.js, GLSL shaders, R3F, **pure CSS 3D** (card flips, letter cubes) |
+| Performance | Afterthought | CSS containment, blob URLs, single-bundle architecture, iOS viewport fix, touch-aware CSS |
+| Quality | Inconsistent | 99 UX rules, design review checklist, real-site easing curves |
 
 ---
 

@@ -181,3 +181,116 @@ async function preload(assets) {
 const textures = await preload(['/hero-texture.jpg', '/env-map.hdr']);
 initScene(textures);
 ```
+
+---
+
+## CSS Containment (obsidianassembly.com)
+
+Aggressive use of `contain` limits browser layout/paint recalculation scope:
+
+```css
+/* Paint containment — browser won't repaint outside this element's box */
+.scroll-section { contain: paint; }
+
+/* Paint + layout — most restrictive, best performance */
+.card-container { contain: paint layout; }
+
+/* Layout only — prevents layout changes from propagating to siblings */
+.content-block { contain: layout; }
+```
+
+**When to use:**
+- `contain: paint` — on any element with scroll-driven animations or transforms
+- `contain: layout` — on grid/flex containers whose children animate independently
+- `contain: paint layout` — on pinned/sticky sections for maximum isolation
+
+---
+
+## Canvas 2D vs SVG Filter Grain Performance
+
+| Method | CPU | GPU | Bundle | Quality |
+|--------|-----|-----|--------|---------|
+| SVG filter (`feTurbulence`) | Low | Medium | 0KB (inline) | Static pattern |
+| Canvas 2D (`Uint32Array`) | Medium | Low | ~200 bytes JS | Organic, animated |
+| WebGL grain (shader) | Low | High | ~1KB shader | Best quality |
+
+**Recommendation:** Canvas 2D grain (drinksom.eu pattern) is best balance — more organic than SVG, lighter than WebGL. Keep opacity at 0.03-0.05.
+
+---
+
+## Blob URL Image Strategy (apes.bahaasamir.me)
+
+Convert fetched images to blob URLs for card grids:
+
+```javascript
+// Benefits:
+// 1. Images cached as blobs — no re-requests on DOM manipulation
+// 2. Enables canvas manipulation without CORS issues
+// 3. Background-image changes don't trigger network requests
+async function preloadAsBlob(url) {
+  const res = await fetch(url);
+  const blob = await res.blob();
+  return URL.createObjectURL(blob);
+}
+
+// Remember to revoke when done to free memory:
+// URL.revokeObjectURL(blobUrl);
+```
+
+---
+
+## Single-Bundle Architecture (apes.bahaasamir.me)
+
+For maximum performance on single-page creative sites:
+- Inline all CSS as `<style>` tag (~36KB) — eliminates render-blocking stylesheet request
+- Bundle all JS into single `app.js` — one request, one parse
+- All images WebP format — 25-35% smaller than JPEG
+- Preconnect to font CDN: `<link rel="preconnect" href="https://fonts.googleapis.com/">`
+- Only external script: analytics beacon
+
+---
+
+## iOS Viewport Height Fix
+
+Both apes.bahaasamir.me and drinksom.eu solve the mobile 100vh problem:
+
+```javascript
+// Method 1: --vh variable (apes.bahaasamir.me)
+function setVH() {
+  document.documentElement.style.setProperty('--vh', `${window.innerHeight * 0.01}px`);
+}
+window.addEventListener('resize', setVH);
+setVH();
+
+// CSS usage:
+// height: calc(var(--vh, 1vh) * 100);
+
+// Method 2: --vvh variable with ResizeObserver (drinksom.eu)
+const ro = new ResizeObserver(() => {
+  document.documentElement.style.setProperty('--vvh', `${window.innerHeight * 0.01}px`);
+});
+ro.observe(document.documentElement);
+```
+
+---
+
+## Self-Hosted Assets Strategy (obsidianassembly.com)
+
+Zero CDN dependencies — everything served from same origin:
+- All fonts self-hosted at `/fonts/` as WOFF2
+- All images at `/images/` as WebP
+- No Google Fonts, no CDN, no external dependencies
+- **Benefit:** Zero DNS lookups, zero connection overhead, works offline after first load
+- **Tradeoff:** Must configure proper cache headers and compression on server
+
+---
+
+## Marquee Sub-Pixel Rendering Hack
+
+```css
+@keyframes marquee {
+  0%   { transform: translate3d(25%, 0, 0) rotate(.01deg); }
+  100% { transform: translate3d(-25%, 0, 0) rotate(.01deg); }
+}
+```
+The `rotate(.01deg)` forces sub-pixel rendering and prevents jank during continuous translate animations. Used on both obsidianassembly.com and apes.bahaasamir.me.

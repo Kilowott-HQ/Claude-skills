@@ -386,7 +386,73 @@ const eases = {
 
 ---
 
-## 8. GSAP + Framer Motion Together
+## 8. Text Reveal with Blur (drinksom.eu pattern)
+
+Premium text entrance combining blur + opacity for a focus-pull effect:
+
+```jsx
+import { motion } from 'framer-motion';
+
+const blurRevealVariants = {
+  hidden: {
+    opacity: 0,
+    filter: 'blur(4px)',
+    y: 10,
+  },
+  visible: (i) => ({
+    opacity: 1,
+    filter: 'blur(0px)',
+    y: 0,
+    transition: {
+      duration: 0.6,
+      ease: [0.22, 1, 0.36, 1],
+      delay: i * 0.05,
+    }
+  }),
+};
+
+function BlurRevealText({ text }) {
+  const words = text.split(' ');
+  return (
+    <motion.p initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-5% 0px -90% 0px' }}>
+      {words.map((word, i) => (
+        <motion.span
+          key={i}
+          custom={i}
+          variants={blurRevealVariants}
+          style={{ display: 'inline-block', marginRight: '0.3em' }}
+        >
+          {word}
+        </motion.span>
+      ))}
+    </motion.p>
+  );
+}
+```
+
+### IntersectionObserver with Granular Thresholds (drinksom.eu)
+```jsx
+// For precise scroll-triggered reveals, use granular thresholds
+const ref = useRef(null);
+const { scrollYProgress } = useScroll({
+  target: ref,
+  offset: ['start end', 'end start'],
+});
+
+// With 11 threshold steps for smooth progress tracking
+<motion.div
+  whileInView="visible"
+  viewport={{
+    once: true,
+    amount: Array.from({ length: 11 }, (_, i) => i / 10),
+    margin: '-5% 0px -90% 0px',
+  }}
+/>
+```
+
+---
+
+## 9. GSAP + Framer Motion Together
 
 ```jsx
 // Use Framer Motion for React component animations

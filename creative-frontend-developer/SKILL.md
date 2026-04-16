@@ -46,6 +46,8 @@ Pick a distinct creative world — commit fully, never blend generically:
 | **Retro / Analog** | Film grain, halftone, worn textures | SVG filters, CSS blend modes |
 | **Geometric / Abstract** | Pure form, mathematical beauty | Canvas, D3, generative art |
 | **Maximalist** | Dense, layered, every pixel occupied | Everything at once |
+| **Dark Luxury / Museum** | Stone textures, masks, warm cream on black | CSS custom props, sticky sections, WebP masks |
+| **Zero-Library Craft** | Handmade feel, no framework bloat, pure CSS animation | CSS custom properties, IntersectionObserver |
 
 ### 1.3 Define the Animation Narrative
 Every great creative site has a **motion story**:
@@ -77,6 +79,18 @@ Every great creative site has a **motion story**:
 - Animation: GSAP (framework-agnostic)
 - Motion: Motion One (framework-native)
 - 3D: Threlte (Svelte) or TresJS (Vue)
+
+**For zero-library / maximum craft (inspired by obsidianassembly.com):**
+- Animation: Pure CSS transitions driven by JS-written custom properties
+- Scroll: IntersectionObserver + scroll listeners writing `--progress` (0-1) to CSS
+- Text: Custom text-splitting with `clip-path` + `skew` + `blur` entry animations
+- Result: Smallest possible bundle, no library overhead, maximum control
+
+**Triple-stack for premium Next.js (inspired by drinksom.eu):**
+- GSAP for complex scroll timelines and pinned sequences
+- Lenis for buttery smooth scrolling synced to GSAP ticker
+- Framer Motion for React component mount/unmount animations
+- All three coexist perfectly — each handles what it does best
 
 ### 2.2 Always Load These CDNs for Vanilla HTML
 ```html
@@ -207,23 +221,46 @@ ScrollTrigger.batch(".reveal-element", {
 ## Phase 5: Design Details That Separate Good from Award-Winning
 
 ### 5.1 Typography Rules
-- **Display fonts**: Clash Display, Cabinet Grotesk, Neue Machina, Editorial New, Canela, PP Fraktion
-- **Body fonts**: Sohne, DM Sans, General Sans, Supreme
+- **Display fonts**: Clash Display, Cabinet Grotesk, Neue Machina, Editorial New, Canela, PP Fraktion, Druk/Druk Wide, OT Jubilee, Voyage
+- **Body fonts**: Sohne, DM Sans, General Sans, Supreme, ABC Diatype, Switzer
+- **Mono/Technical**: ABC Diatype Mono, JetBrains Mono, NB Architek Pro
 - **NEVER**: Inter, Roboto, Open Sans, Lato, Nunito, Poppins (unless ironically)
 - Use variable fonts for kinetic typography (`font-variation-settings`)
 - Set type at scale: 8vw headlines are minimum for hero text
 - Mix serif and sans for editorial tension
+- **Modular type scale with CSS `pow()`** (learned from obsidianassembly.com):
+  ```css
+  --type-step: 1.25;  /* Major third */
+  --p: 1rem;
+  --h6: calc(var(--p) * var(--type-step));
+  --h5: calc(var(--h6) * var(--type-step));
+  /* ...continues up to --h0 and --large */
+  --large: max(calc(var(--h0) * var(--type-step) * var(--type-step)), 12.5vw);
+  ```
+- **5-typeface system** for premium editorial feel (drinksom.eu pattern): display heavy, display wide, body regular, body mono, accent decorative — each with clear role
 
 ### 5.2 Color Rules
 - Commit to a palette of max 3 colors + neutrals
-- Warm off-whites (`#f0ede8`, `#faf8f3`) over pure white
-- Off-blacks (`#0a0a0a`, `#111`) over `#000`
-- One electric accent (neon green, orange, electric blue)
+- Warm off-whites (`#f0ede8`, `#faf8f3`, `#f1eade`) over pure white
+- Off-blacks (`#0a0a0a`, `#111`, `#121212`, `#151415`) over `#000`
+- One electric accent (neon green `#c3ff00`, orange `#ff3a1f`, red `#ff5113`)
 - Never use purple/blue gradient on white — this is the #1 AI-generic look
+- **Dual-format color variables** for runtime alpha manipulation:
+  ```css
+  --c-black: #151415;
+  --c-black-rgb: 21, 20, 21;
+  /* Usage: rgba(var(--c-black-rgb), 0.5) */
+  ```
+- **OKLab gradients** for perceptually smooth color transitions:
+  ```css
+  background: linear-gradient(to bottom in oklab, #de4a00, #ff3a1f);
+  ```
+- **Lab color space** for perceptually accurate colors: `lab(28.5139% 44.5539 29.0463)`
 
 ### 5.3 Texture & Atmosphere
+
+**Method 1: SVG Filter Grain (simple, good enough)**
 ```css
-/* Grain overlay — makes everything look premium */
 .grain::after {
   content: '';
   position: fixed;
@@ -240,6 +277,58 @@ ScrollTrigger.batch(".reveal-element", {
   25% { transform: translate(-2%, -3%); }
   50% { transform: translate(-4%, 2%); }
   75% { transform: translate(2%, -1%); }
+}
+```
+
+**Method 2: Canvas 2D Grain (premium, from drinksom.eu — more organic)**
+```javascript
+// Canvas 2D film grain — renders random pixel noise at ~83fps
+// More organic than SVG filter grain, lower GPU cost than WebGL
+class GrainOverlay {
+  constructor() {
+    this.canvas = document.createElement('canvas');
+    Object.assign(this.canvas.style, {
+      position: 'fixed', inset: '0', width: '100%', height: '100%',
+      pointerEvents: 'none', zIndex: '9999', opacity: '0.04',
+    });
+    document.body.appendChild(this.canvas);
+    this.ctx = this.canvas.getContext('2d');
+    this.resize();
+    new ResizeObserver(() => this.resize()).observe(document.documentElement);
+    this.render();
+  }
+  resize() {
+    this.canvas.width = window.innerWidth;
+    this.canvas.height = window.innerHeight;
+    this.imageData = this.ctx.createImageData(this.canvas.width, this.canvas.height);
+    this.buffer = new Uint32Array(this.imageData.data.buffer);
+  }
+  render() {
+    const len = this.buffer.length;
+    for (let i = 0; i < len; i++) {
+      this.buffer[i] = Math.random() > 0.5 ? 0xffffffff : 0xff000000;
+    }
+    this.ctx.putImageData(this.imageData, 0, 0);
+    requestAnimationFrame(() => this.render());
+  }
+}
+```
+
+**Method 3: WebP/SVG Mask Textures (from obsidianassembly.com — luxury/museum feel)**
+```css
+/* Organic edge treatments using image masks */
+.section-image {
+  -webkit-mask-image: url('/images/mask-fade.webp');
+  mask-image: url('/images/mask-fade.webp');
+  -webkit-mask-size: cover;
+  mask-size: cover;
+}
+/* Stone/marble texture overlay at low opacity */
+.texture-overlay {
+  background: url('/images/stone-wall.webp');
+  background-size: 200%;
+  opacity: 0.08;
+  mix-blend-mode: overlay;
 }
 ```
 
@@ -266,6 +355,155 @@ ScrollTrigger.batch(".reveal-element", {
 html { scroll-behavior: auto; } /* Let Lenis/GSAP handle this */
 body { overflow-x: hidden; }
 ```
+
+### 5.6 CSS-Only Animation Engine (Zero-Library Pattern from obsidianassembly.com)
+
+The most performance-efficient pattern. JavaScript only writes progress values; CSS does all interpolation:
+
+```css
+/* Centralized easing system via CSS variables */
+:root {
+  --f-cubic: cubic-bezier(0.35, 0.35, 0, 1);
+  --f-cubic-in: cubic-bezier(0.69, 0, 0, 1);
+  --f-fast: cubic-bezier(0.2, 0.75, 0.35, 1);
+  --f-smooth: cubic-bezier(0.5, 0, 0.3, 1);
+  --f-bounce: cubic-bezier(0.6, 0.5, 0, 3);  /* value >1 = elastic overshoot */
+}
+
+/* Elements animate based on --progress (0-1) written by JS */
+.parallax-element {
+  transform: translate3d(0, calc(var(--progress) * var(--vh) * -0.5), 0);
+  opacity: calc(1 - var(--progress-ending));
+}
+
+/* Scale interpolation from scroll progress */
+.scale-element {
+  scale: calc(0.75 + min(var(--progress) * 2, 1) * 0.25);
+}
+```
+
+```javascript
+// JS scroll handler — writes CSS custom properties
+const section = document.querySelector('.scroll-section');
+window.addEventListener('scroll', () => {
+  const rect = section.getBoundingClientRect();
+  const progress = Math.max(0, Math.min(1,
+    -rect.top / (rect.height - window.innerHeight)
+  ));
+  section.style.setProperty('--progress', progress);
+  section.style.setProperty('--progress-ending',
+    Math.max(0, (progress - 0.85) / 0.15)
+  );
+});
+```
+
+### 5.7 Text Reveal with Blur (from drinksom.eu)
+
+Premium text entrance that goes blur-to-clear with opacity:
+
+```css
+.anim-word {
+  opacity: 0;
+  filter: blur(4px);
+  transition: opacity 0.6s var(--f-smooth), filter 0.6s var(--f-smooth);
+  transition-delay: calc(var(--word-index) * 0.05s);
+}
+.anim-word.revealed {
+  opacity: 1;
+  filter: blur(0);
+}
+```
+
+### 5.8 Advanced Text Splitting (from obsidianassembly.com)
+
+Character-level animations with clip-path + skew + scale + blur for dramatic entries:
+
+```css
+/* Hidden state */
+.-s-char {
+  clip-path: inset(0 0 100% 0);
+  transform: translate3d(0, 100%, 0) skew(15deg, 30deg) scale(2);
+  filter: blur(.05em);
+  opacity: 0;
+  transition: all 0.8s var(--f-cubic);
+  transition-delay: calc(var(--char-index) * 75ms);
+}
+/* Revealed state */
+.-inview .-s-char {
+  clip-path: inset(0);
+  transform: none;
+  filter: blur(0);
+  opacity: 1;
+}
+```
+
+### 5.9 Three-State Page Load (from obsidianassembly.com)
+
+Gate animations behind asset loading completion:
+
+```css
+/* Default: everything hidden */
+html:not(.-ready) .header {
+  transform: translate3d(0, -150%, 0) skew(-10deg, -5deg);
+}
+/* Loaded: assets ready */
+html.-loaded .hero-content { opacity: 0; }
+/* Ready: trigger entrance animations */
+html.-loaded.-ready .header {
+  transition: translate 2.1s var(--f-cubic), opacity 2.1s var(--f-cubic);
+}
+html.-loaded.-ready .hero-content {
+  opacity: 1;
+  transition: opacity 1.5s var(--f-cubic) 0.3s;
+}
+```
+
+```javascript
+// Three-state controller
+Promise.all([
+  document.fonts.ready,
+  new Promise(r => window.addEventListener('load', r)),
+]).then(() => {
+  document.documentElement.classList.add('-loaded');
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      document.documentElement.classList.add('-ready');
+    });
+  });
+});
+```
+
+### 5.10 Touch-Aware CSS Design (from apes.bahaasamir.me)
+
+75+ CSS rules that differentiate touch vs pointer devices:
+
+```css
+/* Touch devices: simplified hover states */
+body.isTouch .hover-effect { display: none; }
+body.isTouch .custom-cursor { display: none; }
+
+/* Pointer devices: full interaction */
+body:not(.isTouch) .nav ul:hover li a:not(:hover) span { opacity: 0.3; }
+body:not(.isTouch) .magnetic-btn:hover { transform: scale(1.05); }
+```
+
+```javascript
+// Robust touch detection
+const isTouch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+document.body.classList.toggle('isTouch', isTouch);
+```
+
+### 5.11 Easing Reference (Extended from Real Sites)
+
+| Source | Ease | Value | Feel |
+|--------|------|-------|------|
+| Apes Academy | Primary ease | `cubic-bezier(.22, .61, .36, 1)` | Fast start, gentle decel |
+| DrinkSom | Default | `cubic-bezier(0.4, 0, 0.2, 1)` | Material-inspired |
+| DrinkSom | Premium | `cubic-bezier(0.22, 1, 0.36, 1)` | Smooth ease-in-out |
+| DrinkSom | Nav sweep | `[0.76, 0, 0.24, 1]` | Snappy symmetric |
+| Obsidian | Primary | `cubic-bezier(0.35, 0.35, 0, 1)` | Balanced smooth |
+| Obsidian | Bounce | `cubic-bezier(0.6, 0.5, 0, 3)` | Elastic overshoot |
+| Obsidian | Fast | `cubic-bezier(0.2, 0.75, 0.35, 1)` | Quick snap |
 
 ---
 
@@ -513,3 +751,19 @@ Every animation delivered must:
 5. **Feel before code** — The emotional response comes first; technology follows
 6. **Grain and texture** — The difference between digital and crafted
 7. **One hero moment** — Every great site has one unforgettable thing. Design that first.
+8. **CSS can do more than you think** — Pure CSS 3D (card flips, letter cubes), CSS custom property animation engines, and `clip-path` reveals can replace entire JS animation libraries
+9. **The best animation library is none** — If CSS custom properties + IntersectionObserver can achieve the effect, skip the 30KB GSAP bundle
+10. **Touch is not hover** — 75+ CSS rules should differentiate touch from pointer devices. Never assume hover exists.
+11. **OKLab > sRGB** — Use `linear-gradient(in oklab, ...)` for perceptually smooth gradients. The difference is visible.
+
+---
+
+## Real-World Site Studies
+
+Techniques in this skill learned from studying award-level production sites:
+
+| Site | Key Innovation | Stack |
+|------|---------------|-------|
+| apes.bahaasamir.me | Pure CSS 3D (card flips, letter cubes), SVG progress cursor, Barba.js transitions | Vanilla JS + GSAP + Barba.js |
+| drinksom.eu | GSAP+Lenis+Framer triple-stack, Canvas 2D grain, OKLab gradients, multi-phase scroll | Next.js + Tailwind + GSAP + Lenis + Framer Motion |
+| obsidianassembly.com | Zero animation libraries, CSS custom properties as animation runtime, modular pow() type scale | Vue 3 + Pure CSS animations |

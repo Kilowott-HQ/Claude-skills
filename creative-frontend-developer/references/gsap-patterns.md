@@ -534,3 +534,132 @@ setInterval(() => {
   });
 }, 5000);
 ```
+
+---
+
+## 14. GSAP + Lenis + Framer Motion Triple-Stack (drinksom.eu)
+
+All three libraries coexist. Each handles what it does best:
+
+```javascript
+// 1. Lenis — smooth scroll, synced to GSAP ticker
+const lenis = new Lenis({
+  lerp: 0.1,
+  smoothWheel: true,
+  syncTouch: false,
+  autoRaf: false,  // CRITICAL: manual RAF via GSAP ticker
+});
+
+// 2. Sync Lenis to GSAP ticker
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((time) => lenis.raf(time * 1000));
+gsap.ticker.lagSmoothing(0);  // Prevents frame-time normalization jank
+
+// 3. GSAP handles complex scroll timelines
+gsap.to('.parallax', {
+  yPercent: -30,
+  scrollTrigger: { trigger: '.section', scrub: 1.5 }
+});
+
+// 4. Framer Motion handles React component mount/unmount
+// (in JSX — see motion-patterns.md)
+```
+
+### When to use which:
+- **Lenis**: Smooth scroll feel, scroll locking, scroll-to navigation
+- **GSAP**: Complex timelines, pinned sections, scroll-scrub, SVG, batch reveals
+- **Framer Motion**: Component enter/exit, layout animations, gestures, `whileInView`
+
+---
+
+## 15. Barba.js + GSAP Page Transitions (apes.bahaasamir.me)
+
+SPA-like navigation between pages with coordinated GSAP animations:
+
+```javascript
+import barba from '@barba/core';
+
+barba.init({
+  transitions: [{
+    name: 'default',
+    async leave(data) {
+      // Animate out current page
+      await gsap.to(data.current.container, {
+        opacity: 0,
+        yPercent: -5,
+        duration: 0.5,
+        ease: 'power2.in'
+      });
+      // Kill all current page ScrollTriggers
+      ScrollTrigger.getAll().forEach(t => t.kill());
+    },
+    async enter(data) {
+      // Set initial state
+      gsap.set(data.next.container, { opacity: 0, yPercent: 5 });
+      // Animate in new page
+      await gsap.to(data.next.container, {
+        opacity: 1,
+        yPercent: 0,
+        duration: 0.8,
+        ease: 'expo.out'
+      });
+      // Re-initialize scroll animations for new page
+      initScrollAnimations();
+    },
+    async once(data) {
+      // First page load — run preloader then entry
+      await initPreloader();
+      initScrollAnimations();
+    }
+  }]
+});
+```
+
+---
+
+## 16. Blob URL Image Optimization (apes.bahaasamir.me)
+
+Fetch images and convert to blob URLs for card grids — avoids re-requests:
+
+```javascript
+async function loadImageAsBlob(url) {
+  const response = await fetch(url);
+  const blob = await response.blob();
+  return URL.createObjectURL(blob);
+}
+
+// Pre-load all card images as blobs
+async function initCardGrid() {
+  const cards = document.querySelectorAll('.card');
+  const urls = Array.from(cards).map(c => c.dataset.image);
+
+  const blobUrls = await Promise.all(urls.map(loadImageAsBlob));
+
+  cards.forEach((card, i) => {
+    card.querySelector('.card__face--front').style.backgroundImage = `url(${blobUrls[i]})`;
+  });
+}
+```
+
+---
+
+## 17. Custom Easing Collection from Award Sites
+
+```javascript
+// From apes.bahaasamir.me — primary site-wide ease
+const apesEase = "cubic-bezier(.22, .61, .36, 1)";
+
+// From drinksom.eu — GSAP ease names used
+// power2.out, power3.out, expo.out, sine.inOut
+// Custom lerp for smooth transitions:
+function lerp(current, target, factor = 0.1) {
+  return current + (target - current) * factor;
+}
+// Quint ease-out via math:
+function quintOut(t) {
+  return 1 - Math.pow(1 - t, 5);
+}
+
+// From obsidianassembly.com — CSS variable easing system
+// See SKILL.md section 5.11 for full table
+```

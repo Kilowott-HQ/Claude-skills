@@ -554,3 +554,290 @@ function initMarquee() {
   });
 }
 ```
+
+---
+
+## 9. Splash Screen with Digit Counter (drinksom.eu pattern)
+
+Premium loading overlay with animated digit counter and clipPath progress bar:
+
+```javascript
+function initSplash() {
+  const tl = gsap.timeline({
+    onComplete: () => {
+      // Staggered entrance of page elements after splash
+      gsap.to('.splash', { yPercent: -100, duration: 0.8, ease: 'expo.inOut' });
+      gsap.from('.page-element', { opacity: 0, y: 30, stagger: 0.1, delay: 0.3 });
+    }
+  });
+
+  // Digit counter cycling 0-9 with yPercent scroll
+  const digits = document.querySelector('.splash-digits');
+  for (let i = 0; i <= 9; i++) {
+    tl.to(digits, { yPercent: -i * 10, duration: 0.15, ease: 'power2.out' });
+  }
+
+  // Progress bar via clipPath
+  tl.to('.splash-bar', {
+    clipPath: 'inset(0 0% 0 0)',  // from 'inset(0 100% 0 0)'
+    duration: 1.5,
+    ease: 'power2.inOut'
+  }, 0);
+}
+```
+
+---
+
+## 10. Navigation Underline Sweep (drinksom.eu pattern)
+
+Underline slides out one direction, reappears from opposite side:
+
+```css
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  transform: translate(0);
+}
+
+.nav-link:hover::after {
+  animation: navUnderlineSweep 700ms ease-in-out;
+}
+
+@keyframes navUnderlineSweep {
+  0%   { opacity: 1; transform: translate(0); }
+  44%  { opacity: 1; transform: translate(104%); }
+  50%  { opacity: 0; transform: translate(104%); }
+  51%  { opacity: 0; transform: translate(-104%); }
+  57%  { opacity: 1; transform: translate(-104%); }
+  100% { opacity: 1; transform: translate(0); }
+}
+```
+
+---
+
+## 11. CSS 3D Card Flip (apes.bahaasamir.me — no WebGL)
+
+Pure CSS card with front/back face, perspective-based 3D:
+
+```css
+.card-grid {
+  perspective: 200em;
+}
+
+.card {
+  transform-style: preserve-3d;
+  transition: transform 0.8s cubic-bezier(.22, .61, .36, 1);
+}
+
+.card__inner {
+  transform-style: preserve-3d;
+  width: 100%;
+  height: 100%;
+}
+
+.card__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+}
+
+.card__face--front {
+  transform: translateZ(0.01px);  /* Sub-pixel z-offset prevents z-fighting */
+}
+
+.card__face--back {
+  transform: rotateY(180deg) translateZ(0.01px);
+}
+
+.card:hover .card__inner {
+  transform: rotateY(180deg);
+}
+```
+
+---
+
+## 12. 3D Letter Cubes for Menu (apes.bahaasamir.me)
+
+Per-character CSS cube that rotates to reveal each letter face on hover:
+
+```html
+<span class="burger_letter">
+  <span class="cube">
+    <span class="face face--front">A</span>
+    <span class="face face--back">A</span>
+    <span class="face face--top">A</span>
+    <span class="face face--bottom">A</span>
+  </span>
+</span>
+```
+
+```css
+.burger_letter {
+  display: inline-block;
+  perspective: 200px;
+}
+
+.cube {
+  display: block;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(.22, .61, .36, 1);
+}
+
+.face {
+  position: absolute;
+  backface-visibility: hidden;
+}
+
+.face--front  { transform: translateZ(0.5em); }
+.face--back   { transform: rotateY(180deg) translateZ(0.5em); }
+.face--top    { transform: rotateX(90deg) translateZ(0.5em); }
+.face--bottom { transform: rotateX(-90deg) translateZ(0.5em); }
+
+.burger_letter:hover .cube {
+  transform: rotateX(-90deg);
+}
+```
+
+---
+
+## 13. Striped Grid Page Transition (obsidianassembly.com)
+
+Full-screen overlay with grid strips that scale horizontally for a dramatic wipe:
+
+```css
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  pointer-events: none;
+}
+
+.page-transition__strip {
+  transform: scale(0, 1);
+  transform-origin: left center;
+  background: var(--c-black);
+  transition: transform 0.6s var(--f-cubic);
+}
+
+/* Enter: strips scale in with stagger via transition-delay */
+.page-transition.entering .page-transition__strip {
+  transform: scale(1, 1);
+}
+
+.page-transition__strip:nth-child(1) { transition-delay: 0ms; }
+.page-transition__strip:nth-child(2) { transition-delay: 30ms; }
+.page-transition__strip:nth-child(3) { transition-delay: 60ms; }
+/* ... up to nth-child(8) at 210ms */
+```
+
+---
+
+## 14. SVG Progress Ring Cursor (apes.bahaasamir.me)
+
+Custom cursor with SVG ring that fills as progress indicator:
+
+```html
+<div class="circle">
+  <svg class="circle-progress" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="48"
+      fill="none" stroke="currentColor" stroke-width="1"
+      stroke-dasharray="301.593"
+      stroke-dashoffset="301.593" />
+  </svg>
+</div>
+```
+
+```javascript
+const circle = document.querySelector('.circle');
+const ring = document.querySelector('.circle-progress circle');
+const circumference = 2 * Math.PI * 48; // 301.593
+
+// Follow mouse
+document.addEventListener('mousemove', (e) => {
+  gsap.to(circle, { x: e.clientX, y: e.clientY, duration: 0.2, ease: 'power2.out' });
+});
+
+// Update progress (e.g., scroll progress, video progress)
+function updateProgress(progress) {
+  ring.style.strokeDashoffset = circumference * (1 - progress);
+}
+```
+
+---
+
+## 15. Sticky Section Scroll-Through (obsidianassembly.com)
+
+Sections pinned with `position: sticky` while background content scrolls beneath:
+
+```css
+.sticky-section {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Content within uses --progress for animation */
+.sticky-section .content {
+  transform: translate3d(0, calc(var(--local-progress) * -50%), 0);
+  opacity: calc(1 - var(--local-progress));
+}
+```
+
+```javascript
+// Calculate per-section progress
+const section = document.querySelector('.sticky-section');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      window.addEventListener('scroll', updateProgress);
+    } else {
+      window.removeEventListener('scroll', updateProgress);
+    }
+  });
+}, { threshold: Array.from({ length: 11 }, (_, i) => i / 10) });
+
+function updateProgress() {
+  const rect = section.getBoundingClientRect();
+  const progress = Math.max(0, Math.min(1, -rect.top / (rect.height - window.innerHeight)));
+  section.style.setProperty('--local-progress', progress);
+}
+observer.observe(section);
+```
+
+---
+
+## 16. Multi-Phase Scroll Animation (drinksom.eu)
+
+Normalize scroll to 0-1, divide into phases for different behaviors at different depths:
+
+```javascript
+function multiPhaseScroll(element) {
+  const { scrollYProgress } = useScroll({ target: element });
+
+  useMotionValueEvent(scrollYProgress, 'change', (progress) => {
+    // Phase 1: 0 to 0.45 — scale up
+    if (progress < 0.45) {
+      const phaseProgress = progress / 0.45;
+      element.style.transform = `scale(${0.08 + 0.92 * phaseProgress})`;
+    }
+    // Phase 2: 0.45 to 0.92 — reveal content
+    else if (progress < 0.92) {
+      const phaseProgress = (progress - 0.45) / (0.92 - 0.45);
+      element.style.opacity = phaseProgress;
+    }
+    // Phase 3: 0.92 to 1.0 — fade out
+    else {
+      const phaseProgress = (progress - 0.92) / 0.08;
+      element.style.opacity = 1 - phaseProgress;
+    }
+  });
+}
+```
